@@ -7,6 +7,8 @@ A reproducible test across Indian and Indonesian languages.
 
 Hindi *bhāṣā*, Bengali *bhasha* and Indonesian *bahasa* all descend from the Sanskrit *bhāṣā*, "language". The name marks one shared question asked in two countries.
 
+**New to AI and language technology?** Start with the [visual guide](#visual-guide), which explains vectors, TF-IDF, LaBSE, MiniLM and both tests without code.
+
 ---
 
 ## Key findings
@@ -16,6 +18,12 @@ Hindi *bhāṣā*, Bengali *bhasha* and Indonesian *bahasa* all descend from the
 3. **A simple correction.** Subtracting each language's average position removes much of the wall where it is high. In the harshest realistic test, Buginese rose from 21 to 50 per cent, Balinese from 37 to 72 and Banjarese from 37 to 64. Buginese still trails, which points to a remaining gap in how well the model represents it.
 
 ![Figure 2: the language wall and the correction](figures/2_language_wall.png)
+
+---
+
+## Visual guide
+
+![A visual guide to Bhasha-Bahasa. It explains why AI sorting can wall off smaller languages, the FLORES-200 test sentences, spelling-based matching (TF-IDF) and why it fails across alphabets, what a vector and an embedding are, the LaBSE and MiniLM models, the matching and grouping tests with results by language, why each language carries a shared offset or "hat", the centring fix and its results, three takeaways, limits and a glossary.](figures/bhasha_bahasa_guide.png)
 
 ---
 
