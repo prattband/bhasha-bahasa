@@ -1,29 +1,31 @@
 # Bhasha-Bahasa
 
 **Do open AI models group people's words by meaning, or by language?**
-A reproducible test across Indian and Indonesian languages.
+A reproducible test of four open AI models across Indian and Indonesian languages.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/prattband/bhasha-bahasa/blob/main/bhasha_bahasa.ipynb)
 
 Hindi *bhāṣā*, Bengali *bhasha* and Indonesian *bahasa* all descend from the Sanskrit *bhāṣā*, "language". The name marks one shared question asked in two countries.
 
-**New to AI and language technology?** Start with the [visual guide](#visual-guide), which explains vectors, TF-IDF, LaBSE, MiniLM and both tests without code.
+**New to AI and language technology?** Start with the [visual guide](#visual-guide), which explains vectors, TF-IDF, the AI models and both tests without code.
 
 ---
 
 ## Key findings
 
-1. **The script wall.** Methods that compare spelling cannot see across alphabets: character overlap matched Bengali, Gujarati, Tamil and Urdu sentences to their Hindi translations only 10 to 15 per cent of the time. The multilingual model LaBSE matched every language tested at 0.99 or above in India and 0.83 or above in Indonesia.
-2. **The language wall.** Even LaBSE separates smaller languages when it sorts mixed text into groups. Buginese sentences were grouped with their Indonesian translations only 21 per cent of the time, and Balinese and Banjarese 37 per cent, although LaBSE matched those translations almost perfectly. In India, Bhojpuri (71 per cent) and Maithili (75 per cent) were separated from Hindi more often than Bengali and Tamil (88 per cent).
-3. **A simple correction.** Subtracting each language's average position removes much of the wall where it is high. In the harshest realistic test, Buginese rose from 21 to 50 per cent, Balinese from 37 to 72 and Banjarese from 37 to 64. Buginese still trails, which points to a remaining gap in how well the model represents it.
+1. **The script wall.** Methods that compare spelling cannot see across alphabets: character overlap matched Bengali, Gujarati, Tamil and Urdu sentences to their Hindi translations only 10 to 15 per cent of the time. Multilingual AI models such as LaBSE matched every Indian language tested at 0.99 or above.
+2. **Good matching can hide a language wall.** A model can find each sentence's translation almost every time and still sort smaller languages into separate groups. LaBSE matched Balinese translations 99 per cent of the time but grouped them with Indonesian only 37 per cent of the time; multilingual-e5-large, without its prefix, matched them 99 per cent of the time and grouped them with Indonesian only 14 per cent of the time.
+3. **Which model is chosen matters most.** On the same sentences, Buginese was grouped with its Indonesian translation 2 per cent of the time with multilingual-e5-large, 21 per cent with LaBSE and 54 per cent with BGE-M3. BGE-M3 largely removed the wall in India and lowered it sharply in Indonesia, but even this model left Buginese, the least-resourced language tested, grouped correctly only about half the time.
+4. **A simple correction helps only where the wall is high.** Subtracting each language's average position raised Buginese from 21 to 50 per cent with LaBSE and from 2 to 27 per cent with multilingual-e5-large in the harshest realistic test, but mostly lowered scores for BGE-M3. Testing should come before correcting.
+5. **Hidden settings matter.** One prefix word, the one recommended in multilingual-e5-large's documentation, lowered its matching of Buginese from 91 to 43 per cent.
 
-![Figure 2: the language wall and the correction](figures/2_language_wall.png)
+![Figure 3: grouping with the main language for three models](figures/3_model_choice.png)
 
 ---
 
 ## Visual guide
 
-![A visual guide to Bhasha-Bahasa. It explains why AI sorting can wall off smaller languages, the FLORES-200 test sentences, spelling-based matching (TF-IDF) and why it fails across alphabets, what a vector and an embedding are, the LaBSE and MiniLM models, the matching and grouping tests with results by language, why each language carries a shared offset or "hat", the centring fix and its results, three takeaways, limits and a glossary.](figures/bhasha_bahasa_guide.png)
+![A visual guide to Bhasha-Bahasa. It explains why AI sorting can wall off smaller languages, the FLORES-200 test sentences, spelling-based matching (TF-IDF) and why it fails across alphabets, what a vector and an embedding are, the LaBSE and MiniLM models, the matching and grouping tests with results by language, why each language carries a shared offset or "hat", the centring fix and its results, how much the choice of model matters, four takeaways, limits and a glossary.](figures/bhasha_bahasa_guide.png)
 
 ---
 
@@ -57,7 +59,7 @@ The grouping tests use four languages per country besides the pivot: Bhojpuri, M
 
 ## 4. Method
 
-The notebook runs in six steps.
+The notebook runs in seven steps.
 
 1. **Load the sentences.** One row per sentence, one column per language. Row 12 in Bhojpuri means the same as row 12 in Hindi.
 2. **Spelling baseline.** Character n-gram TF-IDF (pieces of three to five characters) compares how sentences look, not what they mean. For each sentence in a local language, the method finds the closest sentence in the pivot language. **Matching accuracy** is the share of cases where the closest one is the true translation.
@@ -68,6 +70,7 @@ The notebook runs in six steps.
    * **Same group as pivot** (0 to 1): for each language, the share of sentences placed in the same group as their pivot-language translation. Chance is about 0.05.
 5. **Correction and robustness.** Each language's average vector is subtracted before grouping (per-language centring, after Libovický, Rosa and Fraser, 2020). Because FLORES is parallel, averages computed over the same sentences are unrealistically clean, so the correction is repeated with each language's average taken from **different topics** and from **different genres** (the devtest file is ordered by source, so consecutive blocks come from news, children's books and travel guides). Every test is run with five random seeds.
 6. **Figures.** Matching accuracy by language and method (Figure 1), and the grouping score before and after correction (Figure 2).
+7. **Current models.** Steps 3 to 5 are repeated with two current open models, **multilingual-e5-large** (Wang et al., 2024) and **BGE-M3** (Chen et al., 2024), alongside LaBSE, using the realistic correction only. multilingual-e5-large is run with the "query: " prefix that its documentation recommends for tasks other than retrieval; a check (Step 7c) repeats it with no prefix and with "passage: ". Figure 3 is drawn from the Step 7 tables.
 
 ## 5. Results
 
@@ -93,11 +96,13 @@ Grouping results for LaBSE, mean of five seeds:
 | Maithili | 0.75 | Banjarese | 0.37 |
 | Bhojpuri | 0.71 | Buginese | 0.21 |
 
-Every score varied by 0.04 or less across seeds. Two patterns stand out. First, **good matching can hide a language wall**: LaBSE matched Balinese translations 99 per cent of the time, yet placed them in the same group as Indonesian only 37 per cent of the time. Second, in India the languages closest to Hindi in script and vocabulary, **Bhojpuri and Maithili, are separated from Hindi more often than Bengali and Tamil**. MiniLM performed worse on every grouping measure (translation cohesion 0.56 for India and 0.58 for Indonesia, single run).
+Every score varied by 0.04 or less across seeds. Two patterns stand out. First, **good matching can hide a language wall**: LaBSE matched Balinese translations 99 per cent of the time, yet placed them in the same group as Indonesian only 37 per cent of the time. Second, with LaBSE, the languages closest to Hindi in script and vocabulary, **Bhojpuri and Maithili, are separated from Hindi more often than Bengali and Tamil**; Section 5.4 shows that this pattern is weak with multilingual-e5-large and absent with BGE-M3, so it reflects particular models rather than the languages. MiniLM performed worse on every grouping measure (translation cohesion 0.56 for India and 0.58 for Indonesia, single run).
 
 ### 5.3 A simple correction
 
-Subtracting each language's average vector removes a shared offset, a "language accent", that pulls sentences in one language together regardless of meaning.
+Subtracting each language's average vector removes a shared offset, a "language accent", that pulls sentences in one language together regardless of meaning. Results for LaBSE:
+
+![Figure 2: the language wall and the correction](figures/2_language_wall.png)
 
 | Language | Original | Centred, same sentences | Centred, different topics | Centred, different genres |
 |---|---|---|---|---|
@@ -112,10 +117,43 @@ Subtracting each language's average vector removes a shared offset, a "language 
 
 In Indonesia the correction survives realistic conditions: even when each language's average comes from a different genre, Balinese, Banjarese and Buginese are grouped with Indonesian roughly twice as often as before, and translation cohesion rises from 0.65 to at least 0.79. In India, where the wall was already low, the correction mostly redistributes separation: Bhojpuri and Maithili improve, but Bengali and Tamil fall under the genre shift, and cohesion barely changes (0.87 to 0.90). Where language walls are high, a cheap per-language correction removes much of them; where they are low, it does little.
 
+### 5.4 Which model is chosen
+
+In India, both current models match every language at 0.99 or above, as LaBSE does. In Indonesia they diverge: BGE-M3 matches local languages at 0.89 to 1.00, while multilingual-e5-large, in its recommended setup, matches them at only 0.43 to 0.69 (see 5.5). Grouping with the main language, mean of five seeds, before and after the correction (worst realistic case):
+
+| Language | e5 | e5, corrected | LaBSE | LaBSE, corrected | BGE-M3 | BGE-M3, corrected |
+|---|---|---|---|---|---|---|
+| Bengali | 0.76 | 0.69 | 0.88 | 0.78 | 0.89 | 0.74 |
+| Tamil | 0.74 | 0.65 | 0.88 | 0.74 | 0.87 | 0.71 |
+| Maithili | 0.75 | 0.73 | 0.75 | 0.79 | 0.91 | 0.77 |
+| Bhojpuri | 0.69 | 0.75 | 0.71 | 0.81 | 0.85 | 0.80 |
+| Javanese | 0.02 | 0.32 | 0.73 | 0.71 | 0.86 | 0.69 |
+| Balinese | 0.02 | 0.35 | 0.37 | 0.72 | 0.80 | 0.77 |
+| Banjarese | 0.03 | 0.30 | 0.37 | 0.64 | 0.82 | 0.68 |
+| Buginese | 0.02 | 0.27 | 0.21 | 0.50 | 0.54 | 0.59 |
+| Cohesion, India | 0.88 | 0.84 | 0.87 | 0.87 | 0.92 | 0.86 |
+| Cohesion, Indonesia | 0.54 | 0.71 | 0.65 | 0.79 | 0.83 | 0.81 |
+
+The model chosen matters more than any correction. multilingual-e5-large builds an almost complete wall in Indonesia: every local language is grouped with Indonesian 2 to 3 per cent of the time, below chance. BGE-M3 largely removes the wall in India (all four languages 0.85 to 0.91) and lowers it sharply in Indonesia, but Buginese still trails at 0.54. The correction helps where the wall is high and mostly lowers scores for BGE-M3, where little language offset remains; Buginese is the one exception (0.54 to 0.59). Every score varied by 0.05 or less across five seeds.
+
+### 5.5 A hidden setting
+
+multilingual-e5-large expects a short prefix before each text. Its documentation recommends "query: " for tasks other than retrieval, and that setting was used above. A check repeats the Indonesian tests with no prefix and with "passage: ":
+
+| Prefix | Matching, Indonesian local languages | Grouped with Indonesian (single run) |
+|---|---|---|
+| "query: " (recommended) | 0.43 to 0.69 | 0.02 to 0.03 |
+| none | 0.91 to 1.00 | 0.10 to 0.15 |
+| "passage: " | 0.76 to 0.97 | 0.02 to 0.04 |
+
+The prefix decides the matching result: without it, multilingual-e5-large matches Buginese at 0.91, the best of any model tested, against 0.43 with the recommended prefix. The grouping wall survives every setting. Without the prefix, the model matches Balinese translations 99 per cent of the time yet groups them with Indonesian only 14 per cent of the time, the clearest case in this project of near-perfect matching hiding a language wall.
+
 ## 6. How to read the results
 
 * A high matching score does not show that a tool is safe to use. Matching asks whether a translation can be found when it is known to exist; real platforms must group text with no answer key.
 * A low score for a language does not mean the language is "harder". It usually means the language had less data when the model was trained, which is a question of resources and power, not of the language itself.
+* Results depend on the model and its settings. A model can work well for one country and fail for another: multilingual-e5-large grouped Indian languages with Hindi 69 to 76 per cent of the time, but Indonesian local languages with Indonesian only 2 to 3 per cent of the time. Any team should test the model it actually plans to use, with its actual settings.
+* The correction is not always an improvement: it helps models with a high wall and can harm models with a low one.
 * The correction requires knowing which language each text is in. Platforms that collect proposals usually do, but mixed-language posts complicate this.
 
 ## 7. Limits
@@ -123,13 +161,14 @@ In Indonesia the correction survives realistic conditions: even when each langua
 * FLORES-200 sentences come from news, children's books and travel guides, not from civic proposals. Results on real proposals will differ.
 * Professional translations are more standardised than everyday writing, mixed-language posts or regional spellings.
 * Twenty groups, four languages per country and 1,012 sentences make a small test. It shows a pattern; it does not certify or condemn any tool.
+* Four embedding models were tested, each with one setting apart from the e5 prefix check. Other models, settings or grouping methods (such as the HDBSCAN clustering used by BERTopic) may behave differently.
 * FLORES-200 does not include several languages relevant to Indian governance, such as Rajasthani varieties (Marwari, Mewari), so they could not be tested.
 * No conclusion about any real platform should be drawn without evaluation by native speakers and by the communities whose words are being grouped.
 * No personal data is used.
 
 ## 8. What comes next
 
-1. **A reusable audit.** Package the grouping test and the correction so that any team can check its own data for language walls before launch.
+1. **A reusable audit.** Because results vary so much by model and setting, package the matching test, the grouping test and the correction so that any team can check its own model, settings and data for language walls before launch.
 2. **Real civic text, with consent.** Repeat the test on actual proposals, with the agreement of the people who wrote them and the platform that hosts them.
 3. **Community correction.** Let contributors rename, merge and correct groups, with their corrections taking priority over the model.
 4. **More scripts and languages.** Add languages such as Santali (Ol Chiki script), Sasak and Rajasthani varieties, which are rarely covered by existing tools.
@@ -139,12 +178,12 @@ In Indonesia the correction survives realistic conditions: even when each langua
 
 1. Click **Open in Colab** above.
 2. Choose **Runtime → Change runtime type → T4 GPU**.
-3. Run the cells in order. Step 3 downloads two models (about 2 GB). Step 5 takes a few minutes on CPU.
+3. Run the cells in order. Step 3 downloads two models (about 2 GB) and Step 7 two more (about 4.5 GB). Steps 5 and 7 take several minutes each.
 
 Repository contents:
 
 * `bhasha_bahasa.ipynb`: the full notebook, with results and notes under each step
-* `figures/`: the two figures shown above
+* `figures/`: the three figures and the visual guide shown above
 * `LICENSE`: MIT licence for the code
 
 ## 10. Where the idea comes from
@@ -172,6 +211,8 @@ The project brings together three strands of earlier work by Pratishruti Bandyop
 * NLLB Team (2022). No Language Left Behind: Scaling Human-Centered Machine Translation. *arXiv:2207.04672.* Introduces FLORES-200.
 * Feng, F., Yang, Y., Cer, D., Arivazhagan, N., and Wang, W. (2022). Language-agnostic BERT Sentence Embedding. *Proceedings of ACL 2022.*
 * Reimers, N., and Gurevych, I. (2020). Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation. *Proceedings of EMNLP 2020.*
+* Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R., and Wei, F. (2024). Multilingual E5 Text Embeddings: A Technical Report. *arXiv:2402.05672.*
+* Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., and Liu, Z. (2024). BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation. *arXiv:2402.03216.*
 * Libovický, J., Rosa, R., and Fraser, A. (2020). On the Language Neutrality of Pre-trained Multilingual Representations. *Findings of EMNLP 2020*, 1663-1674. The source of per-language centring.
 * Grootendorst, M. (2022). BERTopic: Neural Topic Modeling with a Class-based TF-IDF Procedure. *arXiv:2203.05794.*
 
