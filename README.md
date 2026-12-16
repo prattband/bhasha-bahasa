@@ -249,4 +249,4 @@ The project brings together three strands of earlier work by Pratishruti Bandyop
 
 ## 12. Credits and licence
 
-Built by Pratishruti Bandyopadhyay. Code under the MIT licence. FLORES-200 data under CC BY-SA 4.0, credited to the NLLB Team; the notebook displays sample sentences from it under the same licence. Wikipedia text (CC BY-SA 4.0) is fetched at run time for aggregate tests and is not stored in the repository.
+Built by Pratishruti Bandyopadhyay. Code under the MIT licence. FLORES-200 data under CC BY-SA 4.0, credited to the NLLB Team; the notebook displays sample sentences from it under the same licence. Wikipedia text (CC BY-SA 4.0) is fetched at run time for aggregate tests and is not stored in the repository. Pratishruti Bandyopadhyay, who designed the study, ran every step and checked all results. AI tools (Claude) assisted with code. 
