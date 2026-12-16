@@ -18,7 +18,7 @@ Hindi *bhāṣā*, Bengali *bhasha* and Indonesian *bahasa* all descend from the
 3. **Which model is chosen matters most.** On the same sentences, Buginese was grouped with its Indonesian translation 2 per cent of the time with multilingual-e5-large, 21 per cent with LaBSE and 54 per cent with BGE-M3. BGE-M3 largely removed the wall in India and lowered it sharply in Indonesia, but even this model left Buginese, the least-resourced language tested, grouped correctly only about half the time.
 4. **A simple correction helps only where the wall is high.** Subtracting each language's average position raised Buginese from 21 to 50 per cent with LaBSE and from 2 to 27 per cent with multilingual-e5-large in the harshest realistic test, but mostly lowered scores for BGE-M3. Testing should come before correcting.
 5. **Hidden settings matter.** One prefix word, the one recommended in multilingual-e5-large's documentation, lowered its matching of Buginese from 91 to 43 per cent.
-6. **Real text, same story.** Through the MediaWiki API, the software BASAibu Wiki also runs on, the audit was repeated on Wikipedia articles written separately in each language. Near-perfect matching again hid walls: multilingual-e5-large matched Tamil articles to their Hindi counterparts 97 per cent of the time but grouped them together only 11 per cent of the time. No model was safe in every setting, and the correction, computed as a real platform would compute it, lifted high walls without harming low ones. The Buginese articles available were mostly short stubs (median 88 characters), many of them bot-created entries about French communes: authentic Buginese writing online is too scarce to test models fairly.
+6. **Real text, same story.** Through the MediaWiki API, the software BASAibu Wiki also runs on, the audit was repeated on Wikipedia articles written separately in each language. Near-perfect matching again hid walls: multilingual-e5-large matched Tamil articles to their Hindi counterparts 97 per cent of the time but grouped them together only 11 per cent of the time. No model was safe in every setting, and the correction, computed as a real platform would compute it, lifted high walls without harming low ones. The Buginese articles available were mostly short stubs (median 88 characters), and 88 per cent of the sample were about French communes or France, largely bot-created: authentic Buginese writing online is too scarce to test models fairly.
 
 ![Figure 3: grouping with the main language for three models](figures/3_model_choice.png)
 
@@ -26,7 +26,7 @@ Hindi *bhāṣā*, Bengali *bhasha* and Indonesian *bahasa* all descend from the
 
 ## Visual guide
 
-![A visual guide to Bhasha-Bahasa. It explains why AI sorting can wall off smaller languages, the FLORES-200 test sentences, spelling-based matching (TF-IDF) and why it fails across alphabets, what a vector and an embedding are, the LaBSE and MiniLM models, the matching and grouping tests with results by language, why each language carries a shared offset or "hat", the centring fix and its results, how much the choice of model matters, four takeaways, limits and a glossary.](figures/bhasha_bahasa_guide.png)
+![A visual guide to Bhasha-Bahasa. It explains why AI sorting can wall off smaller languages, the FLORES-200 test sentences, spelling-based matching (TF-IDF) and why it fails across alphabets, what a vector and an embedding are, the LaBSE and MiniLM models, the matching and grouping tests with results by language, why each language carries a shared offset or "hat", the centring fix and its results, how much the choice of model matters, results on real wiki text, four takeaways, limits and a glossary.](figures/bhasha_bahasa_guide.png)
 
 ---
 
@@ -152,6 +152,8 @@ The prefix decides the matching result: without it, multilingual-e5-large matche
 
 ### 5.6 Real wiki text through the MediaWiki API
 
+![Figure 4: matching and grouping on real Wikipedia text](figures/4_real_wiki_text.png)
+
 Matching, grouping with the main language, and grouping after the correction, on Wikipedia articles (mean of five seeds; chance about 0.05, and 0.07 for Buginese):
 
 | Language | Topics | LaBSE matching | LaBSE grouped | LaBSE corrected | e5 matching | e5 grouped | e5 corrected | BGE-M3 matching | BGE-M3 grouped | BGE-M3 corrected |
@@ -167,7 +169,7 @@ Matching, grouping with the main language, and grouping after the correction, on
 
 Three patterns hold on real text. First, near-perfect matching again hides walls: multilingual-e5-large matches Tamil and Bengali articles to their Hindi counterparts 97 per cent of the time but groups them together only 11 and 25 per cent of the time. Second, no model is safe everywhere: on this text BGE-M3 separates Banjarese from Indonesian (0.39) while e5 does not (0.91), the reverse of the translated test. Third, the correction, with each language's average computed from its own articles as a real platform would compute it, lifts the high walls (Tamil with e5 from 0.11 to 0.82; Banjarese with BGE-M3 from 0.39 to 0.90; Balinese with LaBSE from 0.38 to 0.71) and barely changes the low ones.
 
-Buginese is again the weakest language, but this test cannot judge the models fairly on it. Only 158 sampled articles had enough text; their median length is 88 characters (160 for Balinese); many are bot-created stubs about French communes that differ only by name; and some link to Indonesian list pages rather than to matching articles. The result says more about how little authentic Buginese writing exists online than about the models. Because pairs are sorted two languages at a time and the texts are comparable rather than translated, these numbers are not directly comparable with Sections 5.2 to 5.5.
+Buginese is again the weakest language, but this test cannot judge the models fairly on it. Only 158 sampled articles had enough text; their median length is 88 characters (160 for Balinese); 88 per cent mention French communes or France, mostly as bot-created stubs that differ only by name; and some link to Indonesian list pages rather than to matching articles. The result says more about how little authentic Buginese writing exists online than about the models. Because pairs are sorted two languages at a time and the texts are comparable rather than translated, these numbers are not directly comparable with Sections 5.2 to 5.5.
 
 ## 6. How to read the results
 
@@ -183,7 +185,7 @@ Buginese is again the weakest language, but this test cannot judge the models fa
 * Professional translations are more standardised than everyday writing, mixed-language posts or regional spellings.
 * Twenty groups, four languages per country and 1,012 sentences make a small test. It shows a pattern; it does not certify or condemn any tool.
 * Four embedding models were tested, each with one setting apart from the e5 prefix check. Other models, settings or grouping methods (such as the HDBSCAN clustering used by BERTopic) may behave differently.
-* The Wikipedia test (Section 5.6) uses comparable rather than translated articles, sorts two languages at a time, and depends on what each Wikipedia contains; for Buginese, that is mostly short, bot-created stubs.
+* The Wikipedia test (Section 5.6) uses comparable rather than translated articles, sorts two languages at a time, and depends on what each Wikipedia contains; for Buginese, that is mostly short, bot-created stubs about French communes.
 * FLORES-200 does not include several languages relevant to Indian governance, such as Rajasthani varieties (Marwari, Mewari), so they could not be tested.
 * No conclusion about any real platform should be drawn without evaluation by native speakers and by the communities whose words are being grouped.
 * No personal data is used.
@@ -205,7 +207,7 @@ Buginese is again the weakest language, but this test cannot judge the models fa
 Repository contents:
 
 * `bhasha_bahasa.ipynb`: the full notebook, with results and notes under each step
-* `figures/`: the three figures and the visual guide shown above
+* `figures/`: the four figures and the visual guide shown above
 * `LICENSE`: MIT licence for the code
 
 ## 10. Where the idea comes from
