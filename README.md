@@ -18,6 +18,7 @@ Hindi *bhāṣā*, Bengali *bhasha* and Indonesian *bahasa* all descend from the
 3. **Which model is chosen matters most.** On the same sentences, Buginese was grouped with its Indonesian translation 2 per cent of the time with multilingual-e5-large, 21 per cent with LaBSE and 54 per cent with BGE-M3. BGE-M3 largely removed the wall in India and lowered it sharply in Indonesia, but even this model left Buginese, the least-resourced language tested, grouped correctly only about half the time.
 4. **A simple correction helps only where the wall is high.** Subtracting each language's average position raised Buginese from 21 to 50 per cent with LaBSE and from 2 to 27 per cent with multilingual-e5-large in the harshest realistic test, but mostly lowered scores for BGE-M3. Testing should come before correcting.
 5. **Hidden settings matter.** One prefix word, the one recommended in multilingual-e5-large's documentation, lowered its matching of Buginese from 91 to 43 per cent.
+6. **Real text, same story.** Through the MediaWiki API, the software BASAibu Wiki also runs on, the audit was repeated on Wikipedia articles written separately in each language. Near-perfect matching again hid walls: multilingual-e5-large matched Tamil articles to their Hindi counterparts 97 per cent of the time but grouped them together only 11 per cent of the time. No model was safe in every setting, and the correction, computed as a real platform would compute it, lifted high walls without harming low ones. The Buginese articles available were mostly short stubs (median 88 characters), many of them bot-created entries about French communes: authentic Buginese writing online is too scarce to test models fairly.
 
 ![Figure 3: grouping with the main language for three models](figures/3_model_choice.png)
 
@@ -59,7 +60,7 @@ The grouping tests use four languages per country besides the pivot: Bhojpuri, M
 
 ## 4. Method
 
-The notebook runs in seven steps.
+The notebook runs in eight steps.
 
 1. **Load the sentences.** One row per sentence, one column per language. Row 12 in Bhojpuri means the same as row 12 in Hindi.
 2. **Spelling baseline.** Character n-gram TF-IDF (pieces of three to five characters) compares how sentences look, not what they mean. For each sentence in a local language, the method finds the closest sentence in the pivot language. **Matching accuracy** is the share of cases where the closest one is the true translation.
@@ -71,6 +72,7 @@ The notebook runs in seven steps.
 5. **Correction and robustness.** Each language's average vector is subtracted before grouping (per-language centring, after Libovický, Rosa and Fraser, 2020). Because FLORES is parallel, averages computed over the same sentences are unrealistically clean, so the correction is repeated with each language's average taken from **different topics** and from **different genres** (the devtest file is ordered by source, so consecutive blocks come from news, children's books and travel guides). Every test is run with five random seeds.
 6. **Figures.** Matching accuracy by language and method (Figure 1), and the grouping score before and after correction (Figure 2).
 7. **Current models.** Steps 3 to 5 are repeated with two current open models, **multilingual-e5-large** (Wang et al., 2024) and **BGE-M3** (Chen et al., 2024), alongside LaBSE, using the realistic correction only. multilingual-e5-large is run with the "query: " prefix that its documentation recommends for tasks other than retrieval; a check (Step 7c) repeats it with no prefix and with "passage: ". Figure 3 is drawn from the Step 7 tables.
+8. **Real wiki text through the MediaWiki API.** The audit is repeated on Wikipedia, fetched through the MediaWiki API that any MediaWiki site, including BASAibu Wiki, exposes. For each local language, up to 300 random articles with a counterpart in Hindi or Indonesian are drawn, and the opening section of each is used (at least 80 characters). These texts are comparable rather than translated: each language's article was written separately. Each local language is sorted together with its main language into 20 groups, with five seeds; matching, grouping and the correction (each language's average taken from its own articles) are reported for LaBSE, multilingual-e5-large (no prefix) and BGE-M3.
 
 ## 5. Results
 
@@ -148,6 +150,25 @@ multilingual-e5-large expects a short prefix before each text. Its documentation
 
 The prefix decides the matching result: without it, multilingual-e5-large matches Buginese at 0.91, the best of any model tested, against 0.43 with the recommended prefix. The grouping wall survives every setting. Without the prefix, the model matches Balinese translations 99 per cent of the time yet groups them with Indonesian only 14 per cent of the time, the clearest case in this project of near-perfect matching hiding a language wall.
 
+### 5.6 Real wiki text through the MediaWiki API
+
+Matching, grouping with the main language, and grouping after the correction, on Wikipedia articles (mean of five seeds; chance about 0.05, and 0.07 for Buginese):
+
+| Language | Topics | LaBSE matching | LaBSE grouped | LaBSE corrected | e5 matching | e5 grouped | e5 corrected | BGE-M3 matching | BGE-M3 grouped | BGE-M3 corrected |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Bengali | 300 | 0.93 | 0.84 | 0.86 | 0.97 | 0.25 | 0.84 | 0.96 | 0.81 | 0.84 |
+| Bhojpuri | 300 | 0.92 | 0.76 | 0.84 | 0.98 | 0.75 | 0.84 | 0.97 | 0.84 | 0.85 |
+| Maithili | 300 | 0.90 | 0.82 | 0.88 | 0.97 | 0.81 | 0.89 | 0.98 | 0.91 | 0.92 |
+| Tamil | 300 | 0.95 | 0.84 | 0.84 | 0.97 | 0.11 | 0.82 | 0.98 | 0.78 | 0.79 |
+| Balinese | 300 | 0.87 | 0.38 | 0.71 | 0.99 | 0.77 | 0.94 | 0.99 | 0.56 | 0.86 |
+| Banjarese | 300 | 0.92 | 0.65 | 0.87 | 0.98 | 0.91 | 0.96 | 0.98 | 0.39 | 0.90 |
+| Buginese | 158 | 0.38 | 0.16 | 0.24 | 0.39 | 0.16 | 0.19 | 0.40 | 0.23 | 0.22 |
+| Javanese | 300 | 0.90 | 0.87 | 0.85 | 1.00 | 0.90 | 0.95 | 0.99 | 0.87 | 0.91 |
+
+Three patterns hold on real text. First, near-perfect matching again hides walls: multilingual-e5-large matches Tamil and Bengali articles to their Hindi counterparts 97 per cent of the time but groups them together only 11 and 25 per cent of the time. Second, no model is safe everywhere: on this text BGE-M3 separates Banjarese from Indonesian (0.39) while e5 does not (0.91), the reverse of the translated test. Third, the correction, with each language's average computed from its own articles as a real platform would compute it, lifts the high walls (Tamil with e5 from 0.11 to 0.82; Banjarese with BGE-M3 from 0.39 to 0.90; Balinese with LaBSE from 0.38 to 0.71) and barely changes the low ones.
+
+Buginese is again the weakest language, but this test cannot judge the models fairly on it. Only 158 sampled articles had enough text; their median length is 88 characters (160 for Balinese); many are bot-created stubs about French communes that differ only by name; and some link to Indonesian list pages rather than to matching articles. The result says more about how little authentic Buginese writing exists online than about the models. Because pairs are sorted two languages at a time and the texts are comparable rather than translated, these numbers are not directly comparable with Sections 5.2 to 5.5.
+
 ## 6. How to read the results
 
 * A high matching score does not show that a tool is safe to use. Matching asks whether a translation can be found when it is known to exist; real platforms must group text with no answer key.
@@ -162,6 +183,7 @@ The prefix decides the matching result: without it, multilingual-e5-large matche
 * Professional translations are more standardised than everyday writing, mixed-language posts or regional spellings.
 * Twenty groups, four languages per country and 1,012 sentences make a small test. It shows a pattern; it does not certify or condemn any tool.
 * Four embedding models were tested, each with one setting apart from the e5 prefix check. Other models, settings or grouping methods (such as the HDBSCAN clustering used by BERTopic) may behave differently.
+* The Wikipedia test (Section 5.6) uses comparable rather than translated articles, sorts two languages at a time, and depends on what each Wikipedia contains; for Buginese, that is mostly short, bot-created stubs.
 * FLORES-200 does not include several languages relevant to Indian governance, such as Rajasthani varieties (Marwari, Mewari), so they could not be tested.
 * No conclusion about any real platform should be drawn without evaluation by native speakers and by the communities whose words are being grouped.
 * No personal data is used.
@@ -169,7 +191,7 @@ The prefix decides the matching result: without it, multilingual-e5-large matche
 ## 8. What comes next
 
 1. **A reusable audit.** Because results vary so much by model and setting, package the matching test, the grouping test and the correction so that any team can check its own model, settings and data for language walls before launch.
-2. **Real civic text, with consent.** Repeat the test on actual proposals, with the agreement of the people who wrote them and the platform that hosts them.
+2. **Real civic text, with consent.** Repeat the test on actual proposals, with the agreement of the people who wrote them and the platform that hosts them. The Step 8 code already reads any MediaWiki site, including BASAibu Wiki, through its standard API.
 3. **Community correction.** Let contributors rename, merge and correct groups, with their corrections taking priority over the model.
 4. **More scripts and languages.** Add languages such as Santali (Ol Chiki script), Sasak and Rajasthani varieties, which are rarely covered by existing tools.
 5. **Return to The Harm Lexicon.** Re-run the earlier workplace-harm analysis across scripts and languages, and diagnose why the first attempt produced weak findings.
@@ -178,7 +200,7 @@ The prefix decides the matching result: without it, multilingual-e5-large matche
 
 1. Click **Open in Colab** above.
 2. Choose **Runtime → Change runtime type → T4 GPU**.
-3. Run the cells in order. Step 3 downloads two models (about 2 GB) and Step 7 two more (about 4.5 GB). Steps 5 and 7 take several minutes each.
+3. Run the cells in order. Step 3 downloads two models (about 2 GB) and Step 7 two more (about 4.5 GB). Steps 5 and 7 take several minutes each, and Step 8 needs internet access to Wikipedia (about 10 minutes to fetch).
 
 Repository contents:
 
@@ -225,4 +247,4 @@ The project brings together three strands of earlier work by Pratishruti Bandyop
 
 ## 12. Credits and licence
 
-Built by Pratishruti Bandyopadhyay. Code under the MIT licence. FLORES-200 data under CC BY-SA 4.0, credited to the NLLB Team; the notebook displays sample sentences from it under the same licence. Code and documentation were developed with assistance from Claude (Anthropic); all runs, results and interpretations were checked by the author.
+Built by Pratishruti Bandyopadhyay. Code under the MIT licence. FLORES-200 data under CC BY-SA 4.0, credited to the NLLB Team; the notebook displays sample sentences from it under the same licence. Wikipedia text (CC BY-SA 4.0) is fetched at run time for aggregate tests and is not stored in the repository. Code and documentation were developed with assistance from Claude (Anthropic); all runs, results and interpretations were checked by the author.
